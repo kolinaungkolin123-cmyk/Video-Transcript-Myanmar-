@@ -135,12 +135,17 @@ const HTML=`
   <optgroup label="🎤 Voice Clone (အခမဲ့)"><option value="clone">ကိုယ့်အသံ (Clone)</option></optgroup>
  </select>
  <div id="clbox" style="display:none;margin:8px 0;padding:10px;border:1px dashed #6366f1;border-radius:12px">
-  <small class="wn">မြန်မာအသံကို အရင်ထုတ်ပြီး ကိုယ့်အသံအဖြစ် ပြောင်းပေးတာပါ။ အခမဲ့ Hugging Face Space သုံးလို့ နှေးနိုင်ပါတယ်၊ တစ်ခါတလေ မရနိုင်ပါ – မရရင် ပုံမှန်အသံနဲ့ ဆက်ထုတ်ပေးပါမယ်။</small>
-  <label>အခြေခံအသံ (ကိုယ့်အသံနဲ့ ဆင်တဲ့ ကျား/မ ရွေးပါ)</label>
+  <small class="wn">ကြိုက်တဲ့သူရဲ့ အသံ (ကိုယ့်အသံ၊ သူငယ်ချင်း၊ ပြောသူ…) sample ထည့်ပြီး recap ကို အဲဒီအသံနဲ့ ထုတ်နိုင်ပါတယ်။ ခွင့်ပြုချက်ရထားတဲ့ အသံကိုသာ သုံးပါ။ အခမဲ့ Hugging Face Space သုံးလို့ နှေးနိုင်/တစ်ခါတလေ မရနိုင်ပါ။</small>
+  <label>သိမ်းထားတဲ့ အသံများ (ဒီထဲက ရွေးပါ)</label>
+  <select id="cid"></select>
+  <button class="sec" id="cldel">🗑 ရွေးထားတဲ့အသံ ဖျက်မည်</button>
+  <label>အခြေခံအသံ (ရွေးထားတဲ့အသံနဲ့ ဆင်တဲ့ ကျား/မ)</label>
   <select id="cbase"><option value="thiha">ယောက်ျား (Thiha)</option><option value="nilar">မိန်းမ (Nilar)</option></select>
-  <label>ကိုယ့်အသံ sample (၁၀–၃၀ စက္ကန့်၊ ဆူညံသံမရှိ၊ စကားပြောသာ)</label>
+  <label>အသံအသစ် ထည့်ရန် – နာမည်</label>
+  <input type="text" id="cname" maxlength="40" placeholder="ဥပမာ - ဒေါ်ခင်၊ ဇာတ်ကားပြောသူ">
+  <label>sample ဖိုင် (၁၀–၃၀ စက္ကန့်၊ ဆူညံသံ/ဂီတ မပါ၊ audio သို့ video ဖိုင်)</label>
   <input type="file" id="clf" accept="audio/*,video/*">
-  <button class="sec" id="clup">⬆ Sample တင်မည်</button> <button class="sec" id="cldel">🗑 Sample ဖျက်မည်</button>
+  <button class="sec" id="clup">⬆ အသံသစ် သိမ်းမည်</button>
   <div id="clst" class="wn"></div>
  </div>
  <label>အသံ Effect</label>
@@ -174,7 +179,20 @@ const HTML=`
 <div id="steps2" style="margin-top:12px"></div></div>
 
 <div class="card" id="oc" style="display:none"><h2>ရလဒ်</h2>
-<video id="ov" controls></video><a class="btn" id="dl">⬇ MP4 ဒေါင်းလုဒ်</a></div>
+<video id="ov" controls></video><a class="btn" id="dl">⬇ MP4 ဒေါင်းလုဒ်</a>
+<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+ <h2 style="margin:0 0 8px">🖼 Thumbnail</h2>
+ <button class="sec" id="tbgo" style="width:100%">🖼 Thumbnail ယူမည်</button>
+ <div id="tbbox" style="display:none">
+  <canvas id="tbc" style="width:100%;border-radius:12px;background:#000;margin-top:8px"></canvas>
+  <label>ပုံပေါ်က စာ (ပြင်လို့ရတယ်)</label>
+  <textarea id="tbt" rows="2" placeholder="Thumbnail စာ..."></textarea>
+  <label>စာအရောင်</label><div class="sw" id="tbcol"></div>
+  <label>စာအရွယ်အစား: <b id="tbsv">11%</b></label><input type="range" id="tbs" min="6" max="18" value="11">
+  <div class="row"><button class="sec" id="tbn">🔄 ပုံအသစ်</button><button class="sec" id="tbw">✍ စာအသစ်</button></div>
+  <a class="btn" id="tbd">⬇ Thumbnail ဒေါင်းလုဒ် (JPG)</a>
+  <div id="tbm" class="wn" style="margin-top:6px"></div>
+ </div></div></div>
 <canvas id="cv" style="display:none"></canvas>`;
 
 window.Recap={init(root){
@@ -332,17 +350,21 @@ $("dlb").onclick=async()=>{const u=$("url").value.trim();if(!u)return;
 
 /* Voice Clone */
 function clTog(){const on=$("voice").value=="clone";$("clbox").style.display=on?"block":"none";if(on)clStat()}
-async function clStat(){try{const j=await (await OX.f("/api/clone")).json();$("clst").className=j.has?"ok":"wn";$("clst").textContent=j.has?"✅ Sample ရှိပြီး ("+j.sec+" စက္ကန့်)":"⚠ Sample မတင်ရသေးပါ"}catch(e){}}
+async function clStat(sel){try{const j=await (await OX.f("/api/clone")).json(),c=$("cid"),keep=sel||c.value;
+  c.innerHTML=(j.items||[]).map(x=>'<option value="'+x.id+'">'+OX.esc(x.name)+" ("+x.sec+" စက္ကန့်)</option>").join("");
+  if(keep&&[...c.options].some(o=>o.value==keep))c.value=keep;
+  $("clst").className=(j.items||[]).length?"ok":"wn";$("clst").textContent=(j.items||[]).length?"✅ သိမ်းထားတဲ့အသံ "+j.items.length+" ခု":"⚠ အသံ မရှိသေးပါ – အောက်မှာ sample ထည့်ပါ"}catch(e){}}
 $("voice").addEventListener("change",clTog);
-$("clup").onclick=async()=>{const f=$("clf").files[0];if(!f){$("clst").className="er";$("clst").textContent="⚠ ဖိုင်အရင်ရွေးပါ";return}
+$("clup").onclick=async()=>{const f=$("clf").files[0];if(!f){$("clst").className="er";$("clst").textContent="⚠ sample ဖိုင် အရင်ရွေးပါ";return}
   $("clup").disabled=true;$("clst").className="wn";$("clst").textContent="တင်နေသည်...";
-  try{const fd=new FormData();fd.append("file",f);const r=await OX.f("/api/clone",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(j.error||"မအောင်မြင်ပါ");await clStat()}catch(e){$("clst").className="er";$("clst").textContent="❌ "+e.message}
+  try{const nm=($("cname").value.trim()||f.name.replace(/\.[^.]+$/,"")).slice(0,40),fd=new FormData();fd.append("file",f);
+    const r=await OX.f("/api/clone?name="+encodeURIComponent(nm),{method:"POST",body:fd}),j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||"မအောင်မြင်ပါ");$("cname").value="";$("clf").value="";await clStat(j.id)}catch(e){$("clst").className="er";$("clst").textContent="❌ "+e.message}
   $("clup").disabled=false};
-$("cldel").onclick=async()=>{await OX.post("/api/clone/del",{});clStat()};
+$("cldel").onclick=async()=>{const id=$("cid").value;if(!id||!confirm("ဒီအသံကို ဖျက်မလား?"))return;await OX.post("/api/clone/del",{id});clStat()};
 
 $("prev").onclick=async()=>{const cl=$("voice").value=="clone";$("pmsg").style.color=cl?"#92400e":"";$("pmsg").textContent=cl?"⏳ Clone အသံ ထုတ်နေသည် – ပထမဆုံးအကြိမ် ၁ မိနစ်လောက် ကြာနိုင်ပါတယ်":"";$("prev").disabled=true;
-  try{const r=await post("/api/preview",{text:$("stext").value,voice:$("voice").value,cbase:$("cbase").value,pitch:$("pitch").value,rate:$("rate").value,fx:$("fx").value,vol:$("vol").value});
+  try{const r=await post("/api/preview",{text:$("stext").value,voice:$("voice").value,cbase:$("cbase").value,cid:$("cid").value,pitch:$("pitch").value,rate:$("rate").value,fx:$("fx").value,vol:$("vol").value});
     if(!r.ok)throw new Error(await r.text());
     $("pmsg").textContent="";$("pa").src=URL.createObjectURL(await r.blob());$("pa").style.display="block";$("pa").play();
   }catch(e){$("pmsg").style.color="";$("pmsg").textContent="❌ "+e.message}
@@ -400,6 +422,33 @@ function draw(steps){const full=steps.length==6;let tot=0,ws=0;
   $(OUT).innerHTML=h}
 function showNJ(){const host=OUT=="steps2"?$("tx"):$("steps").parentElement;host.appendChild($("nj"));host.appendChild($("njh"));$("nj").style.display="block";$("njh").style.display="block"}
 
+/* Thumbnail */
+let TID=null,TBN=0,TWN=0,TBI=null,TBC="#FFE600",TBU=null;
+function tbReset(){TBN=0;TWN=0;TBI=null;$("tbbox").style.display="none";$("tbgo").style.display="block";$("tbm").textContent=""}
+async function tbFont(){const f=FONTS[$("fsel").value];try{await document.fonts.load("700 40px "+f[1],"မြန်မာကခ");await document.fonts.ready}catch(e){}return f}
+function tbLines(cx,txt,maxW){const out=[];txt.split("\n").forEach(p=>{p=p.trim();if(!p)return;let cur="";
+  p.replace(SYL,"|$1").split("|").filter(Boolean).forEach(s=>{if(cur&&cx.measureText((cur+s).trim()).width>maxW){out.push(cur.trim());cur=s}else cur+=s});
+  if(cur.trim())out.push(cur.trim())});return out}
+async function tbDraw(){if(!TBI)return;const f=await tbFont(),c=$("tbc"),W=TBI.width,H=TBI.height;c.width=W;c.height=H;const x=c.getContext("2d");
+  x.drawImage(TBI,0,0);const g=x.createLinearGradient(0,0,0,H*.5);g.addColorStop(0,"rgba(0,0,0,.8)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H*.5);
+  let fs=Math.min(W,H)*(+$("tbs").value)/100,L;const txt=$("tbt").value;
+  for(let k=0;k<10;k++){x.font="700 "+fs+"px "+f[1]+",sans-serif";L=tbLines(x,txt,W*.9);if(L.length<=4)break;fs*=.92}
+  x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=fs*.24;x.strokeStyle="#000";x.shadowColor="rgba(0,0,0,.75)";x.shadowBlur=fs*.18;
+  const lh=fs*1.25,y0=H*.035+fs*.75;L.forEach((t,i)=>x.strokeText(t,W/2,y0+i*lh));x.shadowBlur=0;x.fillStyle=TBC;L.forEach((t,i)=>x.fillText(t,W/2,y0+i*lh));
+  c.toBlob(b=>{if(!b)return;if(TBU)URL.revokeObjectURL(TBU);TBU=URL.createObjectURL(b);$("tbd").href=TBU;$("tbd").download="thumbnail_"+Date.now()+".jpg"},"image/jpeg",.93)}
+async function tbImg(){$("tbn").disabled=true;$("tbm").className="wn";$("tbm").textContent="⏳ ပုံရွေးနေသည်...";
+  try{const r=await OX.f("/api/thumb/"+TID+"?n="+TBN);if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"မအောင်မြင်ပါ")}
+    TBI=await createImageBitmap(await r.blob());await tbDraw();$("tbm").textContent=""}
+  catch(e){$("tbm").className="er";$("tbm").textContent="❌ "+e.message}$("tbn").disabled=false}
+async function tbTxt(){$("tbw").disabled=true;
+  try{const r=await post("/api/thumb/text",{id:TID,n:TWN}),j=await r.json();if(!r.ok)throw new Error(j.error||"မအောင်မြင်ပါ");$("tbt").value=j.text;await tbDraw();
+    if(!j.ai){$("tbm").className="wn";$("tbm").textContent="ℹ Gemini နဲ့ မရလို့ ဇာတ်ကြောင်းထဲက စာကို ယူထားတယ် – ကိုယ်တိုင် ပြင်ပါ"}}
+  catch(e){$("tbm").className="er";$("tbm").textContent="❌ "+e.message}$("tbw").disabled=false}
+["#FFE600","#FFFFFF","#FF3B30","#00E5FF"].forEach(c=>{const b=document.createElement("button");b.style.background=c;b.onclick=()=>{TBC=c;tbDraw()};$("tbcol").appendChild(b)});
+$("tbgo").onclick=async()=>{if(!TID)return;$("tbgo").style.display="none";$("tbbox").style.display="block";await Promise.all([tbImg(),tbTxt()])};
+$("tbn").onclick=()=>{TBN++;tbImg()};$("tbw").onclick=()=>{TWN++;tbTxt()};
+$("tbt").addEventListener("input",tbDraw);$("tbs").addEventListener("input",()=>{$("tbsv").textContent=$("tbs").value+"%";tbDraw()});
+
 async function poll(tk,id){let fails=0,wt=0;
   while(tk==RUN){let j;
     try{j=await (await OX.f("/api/job/"+id)).json();fails=0}
@@ -409,11 +458,13 @@ async function poll(tk,id){let fails=0,wt=0;
     if(j.status=="wait"){
       const me=OX.me();
       if(j.tr){$("src").value=j.text||"";$("tr").value=j.tr;await proceed(id,tk,j.hook);return}
+      if(j.draft){$("src").value=j.text||"";$("tr").value=j.draft;$("tx").style.display="block";$("tx").scrollIntoView();
+        $("chk").innerHTML='<div class="wn">✍ Google Translate နဲ့ မူကြမ်း ရေးပေးထားတယ် – ဖတ်ပြီး ပြင်စရာရှိရင် ပြင်ပါ၊ ပြီးမှ "ဆက်သွား ▶" နှိပ်ပါ'+(j.tr_err?" · "+esc(j.tr_err):"")+"</div>";return}
       if(!j.tr_err&&me&&me.hasGem&&wt<4){wt++;await sleep(1500);continue}
       if($("tx").style.display=="none"){$("src").value=j.text;$("tx").style.display="block";$("tx").scrollIntoView()}
       if(j.tr_err)$("chk").innerHTML='<div class="wn">⚠ '+esc(j.tr_err)+"</div>";
       return}
-    if(j.status=="done"){$("ov").src=OX.u("/api/video/"+id);$("dl").href=OX.u("/api/video/"+id+"?dl=1");$("oc").style.display="block";$("oc").scrollIntoView();showNJ();OX.refresh().then(showQ);return}
+    if(j.status=="done"){TID=id;tbReset();$("ov").src=OX.u("/api/video/"+id);$("dl").href=OX.u("/api/video/"+id+"?dl=1");$("oc").style.display="block";$("oc").scrollIntoView();showNJ();OX.refresh().then(showQ);return}
     if(j.status=="error"){showNJ();OX.refresh().then(showQ);return}
     await sleep(1000)}}
 
@@ -457,7 +508,7 @@ async function proceed(id,tk,hook){
       crop:{on:$("cropon").checked,...CR},blur:{on:$("bon").checked,...B,s:+$("bs").value},sub:{on:$("son").checked,...SUB},wm:{on:!!wmOn,...WMB},
       color:{on:colOn(),b:+$("cb").value,c:+$("cc").value,s:+$("cs").value,w:+$("cw").value}};
     if(hk)opts.hook={text:hk.text,t:hk.t};
-    const r=await post("/api/continue",{id,voice:$("voice").value,cbase:$("cbase").value,voices:{},pitch:$("pitch").value,rate:$("rate").value,text:$("tr").value,opts});
+    const r=await post("/api/continue",{id,voice:$("voice").value,cbase:$("cbase").value,cid:$("cid").value,voices:{},pitch:$("pitch").value,rate:$("rate").value,text:$("tr").value,opts});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){$("tx").style.display="block";show(j);$("steps2").innerHTML="";back();if(r.status==402){alert("Video ထုတ်ခွင့် မကျန်တော့ပါ – Package ဝယ်ပါ");OX.go("package")}}
     else{$("chk").innerHTML="";$("ck").disabled=true;$("go").disabled=true;showNJ();await OX.refresh();showQ();await poll(tk,id)}
