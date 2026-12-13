@@ -1,31 +1,11 @@
 
 (function () {
-    var K = "ox_api";
-    var u = "";
+  const API_URL =
+    "https://printed-budget-livestock-pgp.trycloudflare.com";
 
-    try {
-        var hash = location.hash || "";
+  window.CFG = {
+    API: API_URL
+  };
 
-        try {
-            hash = decodeURIComponent(hash);
-        } catch (e) {}
-
-        var m = hash.match(
-            /api=(https:\/\/[a-z0-9-]+\.trycloudflare\.com)/i
-        );
-
-        if (m) {
-            u = m[1];
-            localStorage.setItem(K, u);
-            history.replaceState(
-                null,
-                "",
-                location.pathname + location.search
-            );
-        } else {
-            u = localStorage.getItem(K) || "";
-        }
-    } catch (e) {}
-
-    window.CFG = { API: u };
+  localStorage.setItem("ox_api", API_URL);
 })();
