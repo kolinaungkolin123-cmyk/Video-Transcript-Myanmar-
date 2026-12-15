@@ -192,18 +192,21 @@ async function detail(id){
     let h=(j.st=="run"?bar(j.p):"")+stepsHtml(j.steps);
     if(j.error)h+='<div class="er" style="margin-top:6px">❌ '+esc(j.error)+"</div>";
     if(!(j.steps||[]).length&&!j.error)h+='<div class="wn">အသေးစိတ် မရှိပါ</div>';
-    if(j.ok)h+='<video controls autoplay src="'+OX.u("/api/video/"+id)+'"></video>';
     el.innerHTML='<div class="dt">'+h+"</div>"}catch(e){el.innerHTML='<div class="er">Network Error</div>'}}
-async function loadHist(){
+function hbusy(){return [...document.querySelectorAll("#hv video")].some(v=>!v.paused&&!v.ended)||!!document.querySelector("#hv .oxt")}
+async function loadHist(auto){
   try{
     if(ht==0){const j=await (await F("/api/history")).json();
+      if(auto&&hbusy()){if(PG=="history"&&ht==0&&j.items.some(x=>x.st=="run"))setTimeout(()=>{if(PG=="history"&&ht==0)loadHist(true)},3000);return}
       $("hv").innerHTML=j.items.length?j.items.map(h=>'<div class="it"><div>'+T(h.t)+' · '+(h.st=="done"?'<span class="ok">✅ ပြီး</span>':h.st=="run"?'<span class="wn">⏳ '+h.p+'%</span>':'<span class="er">❌ မအောင်မြင်</span>')+'</div>'+
         (h.st=="run"?bar(h.p):"")+
-        '<div class="row" style="margin-top:6px"><button class="sec" data-d="'+h.id+'">ℹ ကြည့်</button>'+(h.ok?'<a class="btn" style="margin:0" href="'+OX.u("/api/video/"+h.id+"?dl=1")+'">⬇ ဒေါင်း</a>':"")+'</div><div id="d_'+h.id+'"></div></div>').join(""):'<div class="wn">Video မရှိသေးပါ</div>';
+        (h.ok?'<video controls playsinline preload="none" src="'+OX.u("/api/video/"+h.id)+'"></video><div class="hb"><a class="btn b-dl" href="'+OX.u("/api/video/"+h.id+"?dl=1")+'">ဒေါင်းမည်</a><button class="b-th" data-th="'+h.id+'">Thumbnail ယူမည်</button></div><div id="th_'+h.id+'"></div>':"")+
+        '<div class="row" style="margin-top:6px"><button class="sec" data-d="'+h.id+'">ℹ ကြည့်</button></div><div id="d_'+h.id+'"></div></div>').join(""):'<div class="wn">Video မရှိသေးပါ</div>';
       $("hv").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{openId=openId==b.dataset.d?null:b.dataset.d;loadHist()});
+      $("hv").querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>OXThumb.toggle($("th_"+b.dataset.th),b.dataset.th));
       if(openId)detail(openId);
       const vid=openId&&j.items.some(x=>x.id==openId&&x.ok);
-      if(PG=="history"&&ht==0&&!vid&&j.items.some(x=>x.st=="run"))setTimeout(()=>{if(PG=="history"&&ht==0)loadHist()},3000)}
+      if(PG=="history"&&ht==0&&!vid&&j.items.some(x=>x.st=="run"))setTimeout(()=>{if(PG=="history"&&ht==0)loadHist(true)},3000)}
     else{const j=await (await F("/api/orders")).json();
       $("ho").innerHTML=j.items.length?j.items.map(o=>'<div class="it">'+T(o.t)+'<br>Video <b>'+o.n+'</b> ပုဒ် · '+esc(o.pay)+' · '+(o.st=="done"?'<span class="ok">✅ ထည့်ပေးပြီး</span>':'<span class="wn">⏳ စစ်ဆေးနေသည်</span>')+'</div>').join(""):'<div class="wn">ဝယ်ယူမှု မရှိသေးပါ</div>'}
   }catch(e){}}
