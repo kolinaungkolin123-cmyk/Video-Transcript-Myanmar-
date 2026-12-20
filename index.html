@@ -69,10 +69,15 @@ label{font-size:.85rem;color:var(--mut)}
 <button class="sec" id="out">ထွက်မည်</button></div>
 
 <div class="pg" id="pg-recap"><div id="aj" class="card" style="display:none"></div>
-<div class="card" id="recapStart"><div style="font-size:.78rem;color:#1685e8;font-weight:800">CREATE MOVIE RECAP</div><div class="stepdots"><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 style="font-size:1.35rem">Step 1 · Video or Link</h2><p class="muted">Recap ပြုလုပ်မယ့် Movie Video ကို Upload လုပ်ပါ သို့မဟုတ် Video Link ထည့်ပါ။</p>
-<div class="uploadbox"><div style="font-size:2rem">☁️</div><b>Upload Movie Video</b><p class="muted" style="font-size:.85rem;margin:4px 0 10px">MP4 · MOV · WEBM · MKV</p><input type="file" id="firstVideo" accept="video/*"></div>
-<div style="text-align:center;color:var(--mut);font-size:.85rem;margin:12px">— OR —</div><label for="firstLink">Movie Video Link</label><input id="firstLink" type="url" placeholder="https://example.com/movie.mp4"><small class="muted">Link ကို နောက်အဆင့်မှာ Server ကနေ Download လုပ်ဖို့ ဆက်သွားပါမယ်။</small><div id="firstMsg" class="er" style="margin-top:8px"></div><button id="firstNext">Next →</button></div>
-<div id="recapLegacy" style="display:none"><div class="card"><b>နောက်အဆင့်</b><p class="muted">Video/Link အချက်အလက်ကို ရွေးပြီးပါပြီ။ လက်ရှိ Recap workflow ကို ဆက်ဖွင့်ပါမယ်။</p><button class="sec" id="backFirst">← Back</button></div><div id="recap"></div></div></div>
+<div class="card" id="recapStart"><div style="font-size:.78rem;color:#1685e8;font-weight:800;letter-spacing:.06em">CREATE MOVIE RECAP</div><div class="stepdots"><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 style="font-size:1.35rem">အဆင့် ၁ — ဗီဒီယို သို့မဟုတ် လင့်ခ်</h2><p class="muted">Recap ပြုလုပ်မယ့် မူရင်းဗီဒီယိုကို အောက်ပါနည်းလမ်းနှစ်ခုထဲမှ တစ်ခုရွေးပါ။</p>
+<div class="source-choice" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">
+<label class="source-option" for="sourceFileMode" style="border:1.5px solid #cfe3f8;border-radius:16px;padding:14px;text-align:center;cursor:pointer;background:#f7fbff"><input type="radio" name="sourceMode" id="sourceFileMode" value="file" checked style="width:auto;margin:0 0 9px"><b style="display:block;color:#18324d">ဗီဒီယိုဖိုင်</b><small class="muted">ဖုန်းထဲမှ ရွေးချယ်ရန်</small></label>
+<label class="source-option" for="sourceLinkMode" style="border:1.5px solid #cfe3f8;border-radius:16px;padding:14px;text-align:center;cursor:pointer;background:#fff"><input type="radio" name="sourceMode" id="sourceLinkMode" value="link" style="width:auto;margin:0 0 9px"><b style="display:block;color:#18324d">ဗီဒီယိုလင့်ခ်</b><small class="muted">တိုက်ရိုက်ဗီဒီယို URL</small></label>
+</div>
+<div id="sourceFilePanel"><div class="uploadbox"><b>ဗီဒီယိုဖိုင် ရွေးချယ်ပါ</b><p class="muted" style="font-size:.85rem;margin:5px 0 10px">MP4 · MOV · WEBM · MKV</p><input type="file" id="firstVideo" accept="video/*"></div></div>
+<div id="sourceLinkPanel" style="display:none"><label for="firstLink">ဗီဒီယိုလင့်ခ်</label><input id="firstLink" type="url" placeholder="https://example.com/video.mp4"><small class="muted">Next နှိပ်ပြီး လင့်ခ်ကို လက်ခံရရှိသည့်အခါ ဆက်လက်လုပ်ဆောင်ပါမည်။ တိုက်ရိုက်ဖွင့်/ဒေါင်းလုဒ်ရနိုင်သော ဗီဒီယို URL ဖြစ်ရပါမည်။</small></div>
+<div id="firstMsg" class="er" style="margin-top:10px"></div><button id="firstNext">Next</button></div>
+<div id="recapLegacy" style="display:none"><div class="card"><div style="font-size:.78rem;color:#1685e8;font-weight:800">MOVIE RECAP WORKFLOW</div><h2>ဗီဒီယိုရင်းမြစ် အတည်ပြုပြီးပါပြီ</h2><p class="muted">နောက်အဆင့်များကို မူရင်း Recap workflow အတိုင်း ဆက်လုပ်ပါ။</p><button class="sec" id="backFirst">နောက်သို့</button></div><div id="recap"></div></div></div>
 
 <div class="pg" id="pg-history"><div class="tabs"><button class="on" id="ht0">🎬 Video</button><button id="ht1">🧾 ဝယ်ယူမှု</button></div>
 <div class="card" id="hv"></div><div class="card" id="ho" style="display:none"></div></div>
@@ -245,8 +250,10 @@ async function loadHome(){
   try{if(!ME)await loadMe();$("homeCredits").textContent=ME?((+ME.free||0)+(+ME.vids||0)):"—"}catch(e){}
 }
 $("homeCreate").onclick=()=>show("recap");$("homeAll").onclick=()=>show("history");
-$("firstNext").onclick=()=>{const f=$("firstVideo").files[0],url=$("firstLink").value.trim(),m=$("firstMsg");m.textContent="";if(!f&&!url){m.textContent="Video တင်ပါ သို့မဟုတ် Link ထည့်ပါ";return}if(url&&!/^https?:\/\//i.test(url)){m.textContent="မှန်ကန်တဲ့ http/https Link ထည့်ပါ";return}if(f&&f.size>1024*1024*1024){m.textContent="ဖိုင်အရွယ်အစား 1GB ထက် မကျော်ရပါ";return}
-  window.OX_SOURCE={file:f||null,url:url||""};$("recapStart").style.display="none";$("recapLegacy").style.display="block";
+function syncSourceMode(){const isFile=$("sourceFileMode").checked;$("sourceFilePanel").style.display=isFile?"block":"none";$("sourceLinkPanel").style.display=isFile?"none":"block";document.querySelectorAll(".source-option").forEach((el,i)=>{el.style.borderColor=(i===0?isFile:!isFile)?"#1685e8":"#cfe3f8";el.style.background=(i===0?isFile:!isFile)?"#edf6ff":"#fff"})}
+$("sourceFileMode").onchange=syncSourceMode;$("sourceLinkMode").onchange=syncSourceMode;syncSourceMode();
+$("firstNext").onclick=()=>{const isFile=$("sourceFileMode").checked,f=$("firstVideo").files[0],url=$("firstLink").value.trim(),m=$("firstMsg");m.textContent="";if(isFile&&!f){m.textContent="ဗီဒီယိုဖိုင်ကို အရင်ရွေးချယ်ပါ";return}if(!isFile&&!url){m.textContent="ဗီဒီယိုလင့်ခ် ထည့်ပါ";return}if(!isFile&&!/^https?:\/\//i.test(url)){m.textContent="မှန်ကန်တဲ့ http/https လင့်ခ် ထည့်ပါ";return}if(isFile&&f.size>1024*1024*1024){m.textContent="ဖိုင်အရွယ်အစား 1GB ထက် မကျော်ရပါ";return}
+  window.OX_SOURCE={file:isFile?f:null,url:isFile?"":url,kind:isFile?"file":"link"};$("recapStart").style.display="none";$("recapLegacy").style.display="block";
   if(!recapInit){if(window.Recap){recapInit=true;Recap.init($("recap"))}else $("recap").innerHTML='<div class="card er">recap.js မတင်ရသေးပါ။ recap.js ဖိုင်ကို index.html နဲ့အတူထားပါ။</div>'}
 };
 $("backFirst").onclick=()=>{$("recapLegacy").style.display="none";$("recapStart").style.display="block"};
