@@ -27,6 +27,7 @@ video,audio{width:100%;margin-top:8px;border-radius:12px}
 #ssample,#wms{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;touch-action:none;cursor:move;padding:2px 6px;border:1px dashed rgba(255,255,255,.7);text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000;text-align:center}
 .sw{display:flex;gap:8px;margin:4px 0 8px}.sw button{margin:0;width:42px;height:34px;border:2px solid var(--bd)}
 .pn{display:none}.pn.on{display:block}
+.wsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0 16px}.wsteps i{height:6px;border-radius:20px;background:var(--bd)}.wsteps i.on{background:#1685e8}.whead{display:flex;align-items:center;justify-content:space-between;gap:8px}.whead small{color:var(--mut)}.wnav{display:flex;gap:8px;margin-top:16px}.wnav button{flex:1;margin:0}.wpreview{background:#eef6ff;border:1px solid #d9eaff;border-radius:14px;padding:10px;color:#34536f;font-size:.88rem}.estimate{background:#f0f7ff;border:1px solid #d9eaff;border-radius:14px;padding:12px;margin:10px 0;color:#34536f}
 .sp{display:inline-block;width:14px;height:14px;border:2px solid var(--bd);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pb2.ind i{width:35%!important;animation:slide 1.1s ease-in-out infinite}
@@ -35,14 +36,18 @@ video,audio{width:100%;margin-top:8px;border-radius:12px}
 const HTML=`
 <div class="card" id="qinfo"></div>
 
-<div class="card">
+<div class="card" id="sourceCard">
+<div class="whead"><b>အဆင့် ၁ · ဗီဒီယို သို့မဟုတ် လင့်ခ်</b><small>၁ / ၆</small></div>
 <label class="drop"><input type="file" id="vf" accept="video/*" hidden>
- <span style="font-size:2rem">⬆️</span><b>Video ဖိုင် ရွေးပါ</b><small>MP4, MOV, MKV</small></label>
-<div class="or">သို့မဟုတ် Link ထည့်ပါ</div>
-<div class="row"><input id="url" placeholder="TikTok / YouTube link ထည့်ပါ">
- <button class="sec" id="pst">📋 Paste</button><button class="dk" id="dlb">⬇ ဒေါင်းမည်</button></div>
+ <span style="font-size:2rem">＋</span><b>ဗီဒီယိုဖိုင် ရွေးချယ်ရန်</b><small>MP4 · MOV · MKV · WEBM</small></label>
+<div id="fileName" class="wn" style="margin-top:6px"></div>
+<div class="or">သို့မဟုတ် လင့်ခ်ထည့်ပါ</div>
+<div class="row"><input id="url" placeholder="YouTube / TikTok / Video Link">
+ <button class="sec" id="pst">Paste</button></div>
+<button class="dk" id="dlb">လင့်ခ်မှ ဗီဒီယို ဒေါင်းလုဒ်လုပ်ရန်</button>
 <div id="dp" style="display:none"><div class="pb"><i id="pbar"></i></div><div id="ptx" class="wn" style="margin-top:4px"></div></div>
-<label style="display:block;margin-top:8px">Link ရနိုင်သည်: YouTube · TikTok (720p အထိ ဒေါင်းမည်)</label></div>
+<div class="wpreview" style="margin-top:10px">ဗီဒီယိုဖိုင်ရွေးပါ သို့မဟုတ် လင့်ခ်ထည့်ပြီး ဒေါင်းလုဒ်ပြီးမှ Next နှိပ်ပါ။</div>
+<button id="sourceNext" disabled>Next →</button></div>
 
 <div class="card" id="vwc" style="display:none">
 <h2>🎞 Video</h2>
@@ -68,20 +73,22 @@ const HTML=`
 </div>
 
 <div class="card" id="tc" style="display:none">
-<div class="tabs" id="tabs"><button class="on" data-t="0">ဗီဒီယို</button><button data-t="1">Blur</button><button data-t="2">စာတန်း</button><button data-t="3">အရောင်</button><button data-t="4">အသံ</button></div>
+<div class="whead"><b id="stepTitle">အဆင့် ၂ · Recap ပုံစံ</b><small id="stepCount">၂ / ၆</small></div>
+<div class="wsteps" id="wsteps"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <div class="pn on" id="p0">
  <label>Recap / Dubbing</label>
  <div class="seg" id="gmode"><button class="on" data-v="recap">Recap</button><button data-v="dub">Dubbing</button></div>
  <small id="mhint" class="wn">Recap = လူတစ်ယောက်တည်း ပြောတဲ့ video</small>
  <label style="display:block;margin-top:10px">Video Size</label>
- <div class="seg" id="gsize"><button class="on" data-v="9:16">9:16</button><button data-v="3:4">3:4</button><button data-v="16:9">16:9</button><button data-v="1:1">1:1</button></div>
+ <div class="seg" id="gsize"><button class="on" data-v="9:16">9:16</button><button data-v="3:4">3:4</button><button data-v="4:5">4:5</button><button data-v="1:1">1:1</button><button data-v="4:3">4:3</button><button data-v="16:9">16:9</button><button data-v="21:9">21:9</button><button data-v="original">မူရင်း</button></div>
  <label>Quality (ဖုန်းအတွက် 720p က ပိုမြန်သည်)</label>
- <div class="seg" id="gq"><button class="on" data-v="720">720p</button><button data-v="1080">1080p</button></div>
+ <div class="seg" id="gq"><button data-v="480">480p</button><button class="on" data-v="720">720p</button><button data-v="1080">1080p</button><button data-v="1440">2K</button><button data-v="2160">4K</button></div>
  <div class="chk"><input type="checkbox" id="cropon"><label for="cropon">Crop ဖြတ်မည် (အပေါ်က video မှာ အဝါကွက် ပေါ်လာမယ် – ရွှေ့/ဆွဲချိန်ပါ)</label></div>
 </div>
 
 <div class="pn" id="p1">
+ <h2>Blur နှင့် Video ပြင်ဆင်ခြင်း</h2>
  <div class="chk"><input type="checkbox" id="bon" checked><label for="bon">မူရင်းစာတန်း Blur (အပေါ်က အနီကွက်ကို ရွှေ့/ဆွဲချိန်ပါ)</label></div>
  <label>စာတန်း Blur ပမာဏ: <b id="bsv">20</b></label>
  <input type="range" id="bs" min="3" max="60" value="20">
@@ -92,6 +99,7 @@ const HTML=`
 </div>
 
 <div class="pn" id="p2">
+ <h2>စာတန်းထိုး ပြင်ဆင်ခြင်း</h2>
  <div class="chk"><input type="checkbox" id="son" checked><label for="son">မြန်မာစာတန်း ထိုးမည် (အပေါ်က စာကို ရွှေ့ချိန်ပါ)</label></div>
  <label>စာတန်းပုံစံ</label>
  <div class="seg" id="gln"><button class="on" data-v="1">1 Line</button><button data-v="2">2 Line</button></div>
@@ -153,14 +161,20 @@ const HTML=`
  <button class="sec" id="prev">▶ စမ်းနားထောင်</button>
  <audio id="pa" controls style="display:none"></audio><div id="pmsg" class="er"></div>
 </div>
+<div class="wnav"><button class="sec" id="wizBack">← Back</button><button id="wizNext">Next →</button></div>
 </div>
 
-<div class="card">
-<div class="chk"><input type="checkbox" id="hk" checked><label for="hk">🎣 အစ ၃ စက္ကန့် Hook ထည့်မည် (Gemini key ရှိမှ အလုပ်လုပ်သည်)</label></div>
-<button id="go" style="margin:0">စတင်မည်</button>
+<div class="card" id="renderCard" style="display:none">
+<div class="whead"><b>အဆင့် ၆ · ဗီဒီယို ထုတ်လုပ်ရန်</b><small>၆ / ၆</small></div>
+<div class="wsteps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+<div class="estimate" id="estimate">ဗီဒီယိုထွက်မည့်အချိန်ကို တွက်ချက်နေသည်။</div>
+<div class="chk"><input type="checkbox" id="hk" checked><label for="hk">အစ ၃ စက္ကန့် Hook ထည့်မည် (Gemini key ရှိမှ အလုပ်လုပ်သည်)</label></div>
+<button id="go" style="margin:0">ဗီဒီယို စတင်ထုတ်လုပ်မည်</button>
 <h2 style="margin-top:12px">လုပ်ဆောင်ချက်</h2><div id="steps"></div>
-<button class="sec" id="nj" style="display:none">➕ Video အသစ်ထုတ်မည်</button>
-<small id="njh" class="wn" style="display:none">အရင်ထုတ်နေတာ ဆက်အလုပ်လုပ်နေပါမယ် – Menu → History မှာ ကြည့်လို့ရပါတယ်</small></div>
+<button class="sec" id="nj" style="display:none">ဗီဒီယိုအသစ် ထုတ်မည်</button>
+<small id="njh" class="wn" style="display:none">အရင်ထုတ်နေသော ဗီဒီယိုသည် History တွင် ဆက်လက်လုပ်ဆောင်နေပါမည်။</small></div>
+
+
 
 <div class="card" id="tx" style="display:none">
 <h2>မူရင်းစာ (Copy → Gemini မှာ paste)</h2>
@@ -205,16 +219,15 @@ function showQ(){const m=OX.me();if(!m)return;
 OX.refresh().then(showQ);
 
 const editCrop=()=>$("cropon").checked&&$("p0").classList.contains("on");
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-  [...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));
-  for(let i=0;i<5;i++)$("p"+i).classList.toggle("on",i==b.dataset.t);layout()};
+
 function grp(id,cb){const el=$(id);el.onclick=e=>{const b=e.target.closest("button");if(!b)return;
   [...el.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");cb(b.dataset.v)}}
 grp("gmode",v=>{mode=v;$("mhint").textContent=v=="dub"?"Dubbing = လူ ၂ ယောက်နှင့်အထက် အပြန်အလှန်စကားပြောတဲ့ video – စကားပြောတဲ့ အချိန်ကို မူရင်းနဲ့ ကိုက်အောင် ညှိပေးမယ် (အသံတစ်မျိုးတည်း သုံးမယ်)":"Recap = လူတစ်ယောက်တည်း ပြောတဲ့ video"});
 grp("gsize",v=>{size=v;layout()});grp("gq",v=>{Q=+v});grp("gln",v=>{LN=+v;layout()});
 function WH(){const e=n=>Math.round(n/2)*2;
-  if(size=="9:16")return{W:e(Q),H:e(Q*16/9)};if(size=="3:4")return{W:e(Q),H:e(Q*4/3)};
-  if(size=="16:9")return{W:e(Q*16/9),H:e(Q)};return{W:e(Q),H:e(Q)}}
+  const ratios={"9:16":9/16,"3:4":3/4,"4:5":4/5,"1:1":1,"4:3":4/3,"16:9":16/9,"21:9":21/9};
+  const a=size=="original"?(V.videoWidth&&V.videoHeight?V.videoWidth/V.videoHeight:9/16):(ratios[size]||9/16);
+  return a>=1?{W:e(Q*a),H:e(Q)}:{W:e(Q),H:e(Q/a)}}
 
 const bx=(el,x,y,w,h)=>{el.style.left=x*100+"%";el.style.top=y*100+"%";el.style.width=w*100+"%";el.style.height=h*100+"%"};
 function applyUI(){
@@ -281,7 +294,7 @@ V.addEventListener("loadedmetadata",()=>{
   $("r0").max=$("r1").max=m;$("r0").value=0;$("r1").value=m;$("t0").value="0:00";$("t1").value=ft(m);tinfo();
   $("vlen").className=DUR>MAXS+5?"er":"wn";
   $("vlen").textContent="စုစုပေါင်း "+ft(DUR)+(DUR>MAXS+5?" – ၁၅ မိနစ်ထက် ကျော်နေပါတယ်၊ အောက်က ဖြတ်ယူပါ":"");
-  $("vwc").style.display="block";$("tc").style.display="block";layout();V.currentTime=Math.min(1,DUR/3)});
+  $("vwc").style.display="block";$("tc").style.display=WSTEP>=2&&WSTEP<=5?"block":"none";$("sourceNext").disabled=false;layout();V.currentTime=Math.min(1,DUR/3)});
 V.addEventListener("timeupdate",()=>{
   if(until&&V.currentTime>=until){V.pause();until=0}
   if(DUR){if(!sk)$("seek").value=V.currentTime/DUR*1000;$("ptime").textContent=ft(V.currentTime)+" / "+ft(DUR)}});
@@ -297,8 +310,8 @@ $("tpv").onclick=()=>{V.currentTime=+$("r0").value;until=+$("r1").value;V.play()
 const loadSrc=u=>{V.src=u};
 function upload(f){return new Promise((res,rej)=>{const x=new XMLHttpRequest(),fd=new FormData();fd.append("file",f);
   x.open("POST",OX.API+"/api/upload");x.setRequestHeader("X-Token",localStorage.ox_tok||"");
-  x.upload.onprogress=e=>draw([{s:"run",n:"Video Upload လုပ်နေသည်",m:Math.round(e.loaded/e.total*100)+"%"}]);
-  x.onload=()=>x.status==200?res(JSON.parse(x.responseText).id):rej(new Error(x.status==401?"ပြန်ဝင်ပါ":"Upload မအောင်မြင်ပါ"));
+  x.upload.onprogress=e=>{const p=e.total?Math.round(e.loaded/e.total*100):0;$("dp").style.display="block";$("pbar").style.width=p+"%";$("ptx").textContent="Video Upload "+p+"%"};
+  x.onload=()=>x.status==200?(($("ptx").textContent="Upload ပြီးပါပြီ",$("ptx").className="ok"),res(JSON.parse(x.responseText).id)):rej(new Error(x.status==401?"ပြန်ဝင်ပါ":"Upload မအောင်မြင်ပါ"));
   x.onerror=()=>rej(new Error("Network Error"));x.send(fd)})}
 async function ensureId(){if(SRCID)return SRCID;const f=$("vf").files[0];if(!f)throw new Error("Video မရွေးရသေးပါ");SRCID=await upload(f);return SRCID}
 function setTP(p,msg,cls){$("tpw").style.display="block";$("tpb").style.width=p+"%";$("tpt").className=cls||"wn";$("tpt").textContent=msg}
@@ -318,14 +331,14 @@ $("tundo").onclick=async()=>{if(!SRCID){alert("မဖြတ်ရသေးပါ
   try{await post("/api/untrim",{id:SRCID});loadSrc(OX.u("/api/src/"+SRCID)+"&t="+Date.now());setTP(0,"↩ မူရင်း video ပြန်ထားပြီး","ok")}catch(e){setTP(0,"❌ "+e.message,"er")}
   $("tundo").disabled=false};
 
-$("vf").onchange=()=>{const f=$("vf").files[0];if(!f)return;SRCID=null;$("tpw").style.display="none";loadSrc(URL.createObjectURL(f))};
+$("vf").onchange=()=>{const f=$("vf").files[0];if(!f)return;SRCID=null;$("tpw").style.display="none";$("fileName").textContent=f.name;$("sourceNext").disabled=false;$("url").value="";loadSrc(URL.createObjectURL(f))};
 $("pst").onclick=async()=>{try{$("url").value=await navigator.clipboard.readText()}catch(e){alert("Paste မရပါ – link ကို ကိုယ်တိုင် ထည့်ပါ")}};
 function setP(p,msg){$("dp").style.display="block";$("pbar").style.width=p+"%";$("ptx").className=msg&&msg[0]=="❌"?"er":(p>=100?"ok":"wn");$("ptx").textContent=msg||(p>=100?"✅ ဒေါင်းပြီးပါပြီ – အပေါ်မှာ ကြည့်လို့ရပါပြီ":"ဒေါင်းနေသည် "+p+"%")}
 $("dlb").onclick=async()=>{const u=$("url").value.trim();if(!u)return;
   $("dlb").disabled=true;setP(0);
   try{const {id}=await (await post("/api/dl",{url:u})).json();
     while(true){const j=await (await OX.f("/api/dl/"+id)).json();setP(j.p,j.s=="err"?"❌ "+j.m:null);
-      if(j.s=="ok"){SRCID=id;$("vf").value="";$("tpw").style.display="none";loadSrc(OX.u("/api/src/"+id));$("vwc").scrollIntoView();break}
+      if(j.s=="ok"){SRCID=id;$("vf").value="";$("fileName").textContent="လင့်ခ်မှ ဗီဒီယို ဒေါင်းလုဒ်ပြီးပါပြီ";$("sourceNext").disabled=true;$("tpw").style.display="none";loadSrc(OX.u("/api/src/"+id));$("vwc").scrollIntoView();break}
       if(j.s=="err")break;await sleep(700)}
   }catch(e){setP(0,"❌ Network Error")}
   $("dlb").disabled=false};
@@ -466,12 +479,34 @@ $("ct").onclick=()=>{if(!$("tr").value.trim()){alert("ဘာသာပြန်�
 
 $("nj").onclick=()=>{
   RUN++;JID=null;SRCID=null;until=0;V.pause();V.removeAttribute("src");V.load();DUR=0;OUT="steps";
-  $("vf").value="";$("url").value="";$("dp").style.display="none";$("tpw").style.display="none";
-  ["vwc","tc","tx","oc","nj","njh"].forEach(k=>$(k).style.display="none");
+  $("vf").value="";$("url").value="";$("fileName").textContent="";$("sourceNext").disabled=true;$("sourceNext").textContent="Next →";$("dp").style.display="none";$("tpw").style.display="none";
+  ["vwc","tc","renderCard","tx","oc","nj","njh"].forEach(k=>$(k).style.display="none");
   $("steps").innerHTML="";$("steps2").innerHTML="";$("tr").value="";$("tr").readOnly=false;$("chk").innerHTML="";$("src").value="";
   $("go").disabled=false;$("ct").disabled=false;$("ck").disabled=false;
-  OX.refresh().then(showQ);window.scrollTo(0,0)};
+  wizard(1);OX.refresh().then(showQ);window.scrollTo(0,0)};
 applyUI();
+
+let WSTEP=1;
+function wizard(step){WSTEP=clamp(step,1,6);const names={1:"ဗီဒီယို သို့မဟုတ် လင့်ခ်",2:"Recap ပုံစံနှင့် Video Size",3:"စာတန်းနှင့် Video ပြင်ဆင်ခြင်း",4:"ဗီဒီယိုအရောင်",5:"အသံရွေးချယ်ခြင်း",6:"ဗီဒီယို ထုတ်လုပ်ခြင်း"};
+  $("sourceCard").style.display=WSTEP==1?"block":"none";
+  $("vwc").style.display=V.getAttribute("src")?"block":"none";
+  $("tc").style.display=WSTEP>=2&&WSTEP<=5?"block":"none";
+  $("renderCard").style.display=WSTEP==6?"block":"none";
+  [0,1,2,3,4].forEach(i=>$("p"+i).classList.toggle("on",(WSTEP==2&&i==0)||(WSTEP==3&&(i==1||i==2))||(WSTEP==4&&i==3)||(WSTEP==5&&i==4)));
+  $("stepTitle").textContent="အဆင့် "+WSTEP+" · "+names[WSTEP];$("stepCount").textContent=WSTEP+" / ၆";
+  [...$("wsteps").children].forEach((x,i)=>x.classList.toggle("on",i<WSTEP));
+  $("wizBack").style.display=WSTEP==2?"none":"block";$("wizNext").textContent=WSTEP==5?"Review →":"Next →";
+  if(WSTEP==6)estimateTime();layout();window.scrollTo({top:0,behavior:"smooth"});
+}
+function estimateTime(){const d=Math.max(1,+DUR||0),q=Q;let low=Math.max(1,Math.ceil(d/180*(q>=1080?3:1.8))),high=Math.max(low+1,Math.ceil(d/60*(q>=1080?5:3)));$("estimate").textContent="ခန့်မှန်းပြီးစီးချိန်: "+low+"–"+high+" မိနစ်ခန့် · Server အမြန်နှုန်း၊ ဗီဒီယိုအရှည်နှင့် Quality ပေါ်မူတည်၍ ကွာနိုင်သည်။"}
+$("url").addEventListener("input",()=>{if($("url").value.trim()){if($("vf").files[0])$("vf").value="";SRCID=null;$("fileName").textContent="";$("sourceNext").disabled=true}});
+$("sourceNext").onclick=async()=>{const f=$("vf").files[0];if(!f&&!SRCID){alert("ဗီဒီယိုဖိုင်ရွေးပါ သို့မဟုတ် လင့်ခ်မှ ဒေါင်းလုဒ်လုပ်ပါ");return}
+  const b=$("sourceNext");b.disabled=true;b.textContent="Upload လုပ်နေသည်...";
+  try{if(f&&!SRCID){const id=await ensureId();SRCID=id;loadSrc(OX.u("/api/src/"+id));await new Promise((resolve,reject)=>{if(V.readyState>=1){resolve();return}V.addEventListener("loadedmetadata",resolve,{once:true});V.addEventListener("error",reject,{once:true})})}
+    if(!DUR&&V.duration)DUR=V.duration;wizard(2)}catch(e){alert(e.message||"Video Upload မအောင်မြင်ပါ")}finally{b.disabled=false;b.textContent="Next →"}};
+$("wizBack").onclick=()=>wizard(WSTEP-1);
+$("wizNext").onclick=()=>{if(WSTEP==5){wizard(6);return}if(WSTEP<5)wizard(WSTEP+1)};
+wizard(1);
 }};
 
 /* Account မှာ Gemini key ကွက် ထည့်ပေး */
