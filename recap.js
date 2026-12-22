@@ -50,7 +50,7 @@ const HTML=`
 <button id="sourceNext" disabled>Next →</button></div>
 
 <div class="card" id="vwc" style="display:none">
-<h2> Video</h2>
+<h2>🎞 Video</h2>
 <div id="stage"><canvas id="pc"></canvas>
  <div id="bbox"><div class="hd" id="bh" style="background:#ff5252"></div></div>
  <div id="cbox"><div class="hd" id="ch" style="background:#ffd600"></div></div>
@@ -59,16 +59,16 @@ const HTML=`
 <div class="row" style="margin-top:8px"><button class="sec" id="pp" style="width:56px;padding:8px">▶</button>
  <input type="range" id="seek" min="0" max="1000" value="0" style="flex:1"><span id="ptime" class="wn" style="white-space:nowrap">0:00</span></div>
 <div id="vlen" class="wn" style="margin:6px 0">စုစုပေါင်း -</div>
-<h2 style="margin-top:10px"> ဖြတ်ယူမည်</h2>
+<h2 style="margin-top:10px">✂ ဖြတ်ယူမည်</h2>
 <label>စချိန် (ဥပမာ 1:30)</label>
-<div class="row"><input id="t0" value="0:00" inputmode="numeric"><button class="sec" id="s0"> ယခုနေရာ</button></div>
+<div class="row"><input id="t0" value="0:00" inputmode="numeric"><button class="sec" id="s0">📍 ယခုနေရာ</button></div>
 <input type="range" id="r0" min="0" max="1" step="1" value="0">
 <label>ဆုံးချိန်</label>
-<div class="row"><input id="t1" value="0:00" inputmode="numeric"><button class="sec" id="s1"> ယခုနေရာ</button></div>
+<div class="row"><input id="t1" value="0:00" inputmode="numeric"><button class="sec" id="s1">📍 ယခုနေရာ</button></div>
 <input type="range" id="r1" min="0" max="1" step="1" value="1">
 <div id="tinfo" class="ok" style="font-weight:600">ယူမည့်ကြာချိန်: -</div>
 <button class="sec" id="tpv">▶ ဖြတ်မည့်အပိုင်း ကြည့်</button>
-<div class="row" style="margin-top:8px"><button id="tgo"> ဖြတ်မည်</button><button class="sec" id="tundo">↩ မူရင်းပြန်ထား</button></div>
+<div class="row" style="margin-top:8px"><button id="tgo">✂ ဖြတ်မည်</button><button class="sec" id="tundo">↩ မူရင်းပြန်ထား</button></div>
 <div id="tpw" style="display:none"><div class="pb"><i id="tpb"></i></div><div id="tpt" class="wn" style="margin-top:4px"></div></div>
 </div>
 
@@ -116,7 +116,7 @@ const HTML=`
  <label>Watermark အရွယ်အစား: <b id="wsv">4</b>%</label>
  <input type="range" id="wsz" min="2" max="12" step="0.5" value="4">
  <hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
- <label> ထွက်လာမယ့် video ရဲ့ အသံ တိုးမည်: <b id="vv">100</b>%</label>
+ <label>🔊 ထွက်လာမယ့် video ရဲ့ အသံ တိုးမည်: <b id="vv">100</b>%</label>
  <input type="range" id="vol" min="100" max="1000" step="50" value="100">
  <small class="wn">1000% အထိ တိုးလို့ရ။ ကျယ်လွန်းရင် အသံကွဲမှာစိုးလို့ limiter ပါပါတယ်</small>
 </div>
@@ -140,7 +140,7 @@ const HTML=`
  <select id="voice">
   <optgroup label="ယောက်ျား"><option value="thiha">Thiha – လူငယ်</option><option value="minmin">Min Min – လူလတ်</option><option value="zawgyi">Zaw Gyi – လူကြီး</option></optgroup>
   <optgroup label="မိန်းမ"><option value="nilar">Nilar</option><option value="khinkhin">Khin Khin – အသံနိမ့် ရင့်ကျက်</option><option value="mini">Mi Ni – အသံမြင့် နုပျို</option></optgroup>
-  <optgroup label=" Voice Clone (အခမဲ့)"><option value="clone">ကိုယ့်အသံ (Clone)</option></optgroup>
+  <optgroup label="🎤 Voice Clone (အခမဲ့)"><option value="clone">ကိုယ့်အသံ (Clone)</option></optgroup>
  </select>
  <div id="clbox" style="display:none;margin:8px 0;padding:10px;border:1px dashed #6366f1;border-radius:12px">
   <small class="wn">မြန်မာအသံကို အရင်ထုတ်ပြီး ကိုယ့်အသံအဖြစ် ပြောင်းပေးတာပါ။ အခမဲ့ Hugging Face Space သုံးလို့ နှေးနိုင်ပါတယ်၊ တစ်ခါတလေ မရနိုင်ပါ – မရရင် ပုံမှန်အသံနဲ့ ဆက်ထုတ်ပေးပါမယ်။</small>
@@ -148,7 +148,7 @@ const HTML=`
   <select id="cbase"><option value="thiha">ယောက်ျား (Thiha)</option><option value="nilar">မိန်းမ (Nilar)</option></select>
   <label>ကိုယ့်အသံ sample (၁၀–၃၀ စက္ကန့်၊ ဆူညံသံမရှိ၊ စကားပြောသာ)</label>
   <input type="file" id="clf" accept="audio/*,video/*">
-  <button class="sec" id="clup">⬆ Sample တင်မည်</button> <button class="sec" id="cldel"> Sample ဖျက်မည်</button>
+  <button class="sec" id="clup">⬆ Sample တင်မည်</button> <button class="sec" id="cldel">🗑 Sample ဖျက်မည်</button>
   <div id="clst" class="wn"></div>
  </div>
  <label>အသံ Effect</label>
@@ -179,10 +179,10 @@ const HTML=`
 <div class="card" id="tx" style="display:none">
 <h2>မူရင်းစာ (Copy → Gemini မှာ paste)</h2>
 <textarea id="src" readonly></textarea>
-<button class="sec" id="cp"> Copy</button>
+<button class="sec" id="cp">📋 Copy</button>
 <h2 style="margin-top:14px">Gemini ပြန်ပေးတဲ့ မြန်မာစာ ထည့်ပါ</h2>
 <textarea id="tr" placeholder="1 | 0:00.2 | မြန်မာစာ..."></textarea>
-<button class="sec" id="ck"> စစ်ဆေးမည်</button>
+<button class="sec" id="ck">✔ စစ်ဆေးမည်</button>
 <div id="chk"></div>
 <button id="ct">ဆက်သွား ▶</button>
 <div id="steps2" style="margin-top:12px"></div></div>
@@ -197,7 +197,7 @@ if(!document.getElementById("rcss")){
   const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+Myanmar:wght@400;700&family=Padauk:wght@400;700&display=swap";document.head.appendChild(l)}
 root.innerHTML=HTML;
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms)),post=OX.post,esc=OX.esc;
-const MAXS=7200;
+const MAXS=900;
 let JID=null,SRCID=null,mode="recap",size="9:16",Q=720,LN=1,SUB={by:0,bh:2},WMB={by:0,bh:2},DUR=0,until=0,RUN=0,raf=0,sk=false,OUT="steps";
 const B={x:.08,y:.78,w:.84,h:.14},SB={x:.5,y:.86},WM={x:.82,y:.07},CR={x:.1,y:.1,w:.8,h:.8};
 const FONTS=[["Noto Sans – Bold","'Noto Sans Myanmar'",700],["Noto Sans – Regular","'Noto Sans Myanmar'",400],["Noto Serif – Bold","'Noto Serif Myanmar'",700],["Padauk – Bold","'Padauk'",700],["Padauk – Regular","'Padauk'",400]];
@@ -214,8 +214,8 @@ PRE.forEach((p,i)=>{const b=document.createElement("button");b.textContent=p[0];
 $("crs").onclick=()=>{setCol([0,100,100,0]);[...$("cpre").children].forEach(x=>x.classList.remove("on"));layout()};
 
 function showQ(){const m=OX.me();if(!m)return;
-  $("qinfo").innerHTML=" ထုတ်ခွင့်ကျန်: အခမဲ့ <b>"+m.free+"</b> ပုဒ် · Package <b>"+m.vids+"</b> ပုဒ် <span class=\"wn\">(တစ်ပုဒ် အများဆုံး "+m.max+" မိနစ်)</span>"+
-   '<div style="margin-top:4px">'+(m.hasGem?" Gemini ဘာသာပြန် အလိုအလျောက်":'<span class="wn"> Gemini key မထည့်ရသေးပါ (Menu → Account) – ဘာသာပြန်စာကို ကိုယ်တိုင်ထည့်ရမည်</span>')+"</div>"}
+  $("qinfo").innerHTML="🎞 ထုတ်ခွင့်ကျန်: အခမဲ့ <b>"+m.free+"</b> ပုဒ် · Package <b>"+m.vids+"</b> ပုဒ် <span class=\"wn\">(တစ်ပုဒ် အများဆုံး "+m.max+" မိနစ်)</span>"+
+   '<div style="margin-top:4px">'+(m.hasGem?"✅ Gemini ဘာသာပြန် အလိုအလျောက်":'<span class="wn">⚠ Gemini key မထည့်ရသေးပါ (Menu → Account) – ဘာသာပြန်စာကို ကိုယ်တိုင်ထည့်ရမည်</span>')+"</div>"}
 OX.refresh().then(showQ);
 
 const editCrop=()=>$("cropon").checked&&$("p0").classList.contains("on");
@@ -322,35 +322,35 @@ $("tgo").onclick=async()=>{
   $("tgo").disabled=true;$("tundo").disabled=true;setTP(0,"ပြင်ဆင်နေသည်...");
   try{const id=await ensureId();await post("/api/trim",{id,start:s,end:e});
     while(true){const j=await (await OX.f("/api/trim/"+id)).json();
-      if(j.s=="err"){setTP(0," "+j.m,"er");break}
-      if(j.s=="ok"){setTP(100," ဖြတ်ပြီးပါပြီ","ok");loadSrc(OX.u("/api/src/"+id)+"&t="+Date.now());break}
+      if(j.s=="err"){setTP(0,"❌ "+j.m,"er");break}
+      if(j.s=="ok"){setTP(100,"✅ ဖြတ်ပြီးပါပြီ","ok");loadSrc(OX.u("/api/src/"+id)+"&t="+Date.now());break}
       setTP(j.p,"ဖြတ်နေသည် "+j.p+"%");await sleep(700)}
-  }catch(e){setTP(0," "+e.message,"er")}
+  }catch(e){setTP(0,"❌ "+e.message,"er")}
   $("tgo").disabled=false;$("tundo").disabled=false};
 $("tundo").onclick=async()=>{if(!SRCID){alert("မဖြတ်ရသေးပါ");return}$("tundo").disabled=true;
-  try{await post("/api/untrim",{id:SRCID});loadSrc(OX.u("/api/src/"+SRCID)+"&t="+Date.now());setTP(0,"↩ မူရင်း video ပြန်ထားပြီး","ok")}catch(e){setTP(0," "+e.message,"er")}
+  try{await post("/api/untrim",{id:SRCID});loadSrc(OX.u("/api/src/"+SRCID)+"&t="+Date.now());setTP(0,"↩ မူရင်း video ပြန်ထားပြီး","ok")}catch(e){setTP(0,"❌ "+e.message,"er")}
   $("tundo").disabled=false};
 
 $("vf").onchange=()=>{const f=$("vf").files[0];if(!f)return;SRCID=null;$("tpw").style.display="none";$("fileName").textContent=f.name;$("sourceNext").disabled=false;$("url").value="";loadSrc(URL.createObjectURL(f))};
 $("pst").onclick=async()=>{try{$("url").value=await navigator.clipboard.readText()}catch(e){alert("Paste မရပါ – link ကို ကိုယ်တိုင် ထည့်ပါ")}};
-function setP(p,msg){$("dp").style.display="block";$("pbar").style.width=p+"%";$("ptx").className=msg&&msg[0]==""?"er":(p>=100?"ok":"wn");$("ptx").textContent=msg||(p>=100?" ဒေါင်းပြီးပါပြီ – အပေါ်မှာ ကြည့်လို့ရပါပြီ":"ဒေါင်းနေသည် "+p+"%")}
+function setP(p,msg){$("dp").style.display="block";$("pbar").style.width=p+"%";$("ptx").className=msg&&msg[0]=="❌"?"er":(p>=100?"ok":"wn");$("ptx").textContent=msg||(p>=100?"✅ ဒေါင်းပြီးပါပြီ – အပေါ်မှာ ကြည့်လို့ရပါပြီ":"ဒေါင်းနေသည် "+p+"%")}
 $("dlb").onclick=async()=>{const u=$("url").value.trim();if(!u)return;
   $("dlb").disabled=true;setP(0);
   try{const {id}=await (await post("/api/dl",{url:u})).json();
-    while(true){const j=await (await OX.f("/api/dl/"+id)).json();setP(j.p,j.s=="err"?" "+j.m:null);
+    while(true){const j=await (await OX.f("/api/dl/"+id)).json();setP(j.p,j.s=="err"?"❌ "+j.m:null);
       if(j.s=="ok"){SRCID=id;$("vf").value="";$("fileName").textContent="လင့်ခ်မှ ဗီဒီယို ဒေါင်းလုဒ်ပြီးပါပြီ";$("sourceNext").disabled=true;$("tpw").style.display="none";loadSrc(OX.u("/api/src/"+id));$("vwc").scrollIntoView();break}
       if(j.s=="err")break;await sleep(700)}
-  }catch(e){setP(0," Network Error")}
+  }catch(e){setP(0,"❌ Network Error")}
   $("dlb").disabled=false};
 
 /* Voice Clone */
 function clTog(){const on=$("voice").value=="clone";$("clbox").style.display=on?"block":"none";if(on)clStat()}
-async function clStat(){try{const j=await (await OX.f("/api/clone")).json();$("clst").className=j.has?"ok":"wn";$("clst").textContent=j.has?" Sample ရှိပြီး ("+j.sec+" စက္ကန့်)":" Sample မတင်ရသေးပါ"}catch(e){}}
+async function clStat(){try{const j=await (await OX.f("/api/clone")).json();$("clst").className=j.has?"ok":"wn";$("clst").textContent=j.has?"✅ Sample ရှိပြီး ("+j.sec+" စက္ကန့်)":"⚠ Sample မတင်ရသေးပါ"}catch(e){}}
 $("voice").addEventListener("change",clTog);
-$("clup").onclick=async()=>{const f=$("clf").files[0];if(!f){$("clst").className="er";$("clst").textContent=" ဖိုင်အရင်ရွေးပါ";return}
+$("clup").onclick=async()=>{const f=$("clf").files[0];if(!f){$("clst").className="er";$("clst").textContent="⚠ ဖိုင်အရင်ရွေးပါ";return}
   $("clup").disabled=true;$("clst").className="wn";$("clst").textContent="တင်နေသည်...";
   try{const fd=new FormData();fd.append("file",f);const r=await OX.f("/api/clone",{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(j.error||"မအောင်မြင်ပါ");await clStat()}catch(e){$("clst").className="er";$("clst").textContent=" "+e.message}
+    if(!r.ok)throw new Error(j.error||"မအောင်မြင်ပါ");await clStat()}catch(e){$("clst").className="er";$("clst").textContent="❌ "+e.message}
   $("clup").disabled=false};
 $("cldel").onclick=async()=>{await OX.post("/api/clone/del",{});clStat()};
 
@@ -358,7 +358,7 @@ $("prev").onclick=async()=>{const cl=$("voice").value=="clone";$("pmsg").style.c
   try{const r=await post("/api/preview",{text:$("stext").value,voice:$("voice").value,cbase:$("cbase").value,pitch:$("pitch").value,rate:$("rate").value,fx:$("fx").value,vol:$("vol").value});
     if(!r.ok)throw new Error(await r.text());
     $("pmsg").textContent="";$("pa").src=URL.createObjectURL(await r.blob());$("pa").style.display="block";$("pa").play();
-  }catch(e){$("pmsg").style.color="";$("pmsg").textContent=" "+e.message}
+  }catch(e){$("pmsg").style.color="";$("pmsg").textContent="❌ "+e.message}
   $("prev").disabled=false};
 
 /* စာတန်း: 1 Line / 2 Line */
@@ -407,7 +407,7 @@ function draw(steps){const full=steps.length==6;let tot=0,ws=0;
     if(s.s=="run"){if(!TM[k])TM[k]=Date.now();ic='<span class="sp"></span>';
       if(p!=null)bar='<div class="pb2"><i style="width:'+p+'%"></i></div>';
       else{bar='<div class="pb2 ind"><i></i></div>';extra=" · "+Math.round((Date.now()-TM[k])/1000)+" စက္ကန့်"}
-    }else{delete TM[k];ic={ok:"",err:"",pause:"",wait:""}[s.s]||""}
+    }else{delete TM[k];ic={ok:"✅",err:"❌",pause:"✋",wait:"⚪"}[s.s]||"⚪"}
     const pt=(s.s=="run"&&p!=null)?" — <b>"+p+"%</b>":(s.s=="ok"?" — <b>100%</b>":"");
     return '<div class="st">'+ic+" "+esc(s.n)+pt+extra+(s.m?"<small>"+esc(s.m)+"</small>":"")+bar+"</div>"}).join("");
   $(OUT).innerHTML=h}
@@ -424,7 +424,7 @@ async function poll(tk,id){let fails=0,wt=0;
       if(j.tr){$("src").value=j.text||"";$("tr").value=j.tr;await proceed(id,tk,j.hook);return}
       if(!j.tr_err&&me&&me.hasGem&&wt<4){wt++;await sleep(1500);continue}
       if($("tx").style.display=="none"){$("src").value=j.text;$("tx").style.display="block";$("tx").scrollIntoView()}
-      if(j.tr_err)$("chk").innerHTML='<div class="wn"> '+esc(j.tr_err)+"</div>";
+      if(j.tr_err)$("chk").innerHTML='<div class="wn">⚠ '+esc(j.tr_err)+"</div>";
       return}
     if(j.status=="done"){$("ov").src=OX.u("/api/video/"+id);$("dl").href=OX.u("/api/video/"+id+"?dl=1");$("oc").style.display="block";$("oc").scrollIntoView();showNJ();OX.refresh().then(showQ);return}
     if(j.status=="error"){showNJ();OX.refresh().then(showQ);return}
@@ -435,7 +435,7 @@ $("go").onclick=async()=>{
   await OX.refresh();showQ();const me=OX.me();
   if(me&&!me.hasKey){alert("AssemblyAI API key မသိမ်းရသေးပါ – Menu → Account မှာ သိမ်းပါ");OX.go("account");return}
   if(me&&me.free<1&&me.vids<1){alert("Video ထုတ်ခွင့် မကျန်တော့ပါ – Package ဝယ်ပါ");OX.go("package");return}
-  if(DUR>MAXS+5){alert("Video က ၁၅ မိနစ်ထက် ကျော်နေပါတယ် – အောက်က  ဖြတ်ယူမည်နဲ့ ဖြတ်ပါ");return}
+  if(DUR>MAXS+5){alert("Video က ၁၅ မိနစ်ထက် ကျော်နေပါတယ် – အောက်က ✂ ဖြတ်ယူမည်နဲ့ ဖြတ်ပါ");return}
   OUT="steps";$("steps2").innerHTML="";
   $("go").disabled=true;$("oc").style.display="none";$("tx").style.display="none";$("tr").value="";$("tr").readOnly=false;$("chk").innerHTML="";$("ck").disabled=false;$("ct").disabled=false;
   const tk=RUN;
@@ -448,11 +448,11 @@ $("go").onclick=async()=>{
 
 $("cp").onclick=async()=>{const t=$("src").value;
   try{await navigator.clipboard.writeText(t)}catch(e){$("src").select();document.execCommand("copy")}
-  $("cp").textContent=" Copy ကူးပြီး";setTimeout(()=>$("cp").textContent=" Copy",1500)};
+  $("cp").textContent="✅ Copy ကူးပြီး";setTimeout(()=>$("cp").textContent="📋 Copy",1500)};
 function show(j){let h="";
-  (j.errors||[]).forEach(e=>h+='<div class="er"> '+esc(e)+"</div>");
-  (j.warnings||[]).slice(0,10).forEach(e=>h+='<div class="wn"> '+esc(e)+"</div>");
-  if(j.ok)h='<div class="ok"> မှန်ပါသည် ('+j.count+"/"+j.total+" ကြောင်း)</div>"+h;$("chk").innerHTML=h}
+  (j.errors||[]).forEach(e=>h+='<div class="er">❌ '+esc(e)+"</div>");
+  (j.warnings||[]).slice(0,10).forEach(e=>h+='<div class="wn">⚠ '+esc(e)+"</div>");
+  if(j.ok)h='<div class="ok">✅ မှန်ပါသည် ('+j.count+"/"+j.total+" ကြောင်း)</div>"+h;$("chk").innerHTML=h}
 $("ck").onclick=async()=>show(await (await post("/api/check",{id:JID,text:$("tr").value})).json());
 
 async function proceed(id,tk,hook){
@@ -514,13 +514,13 @@ wizard(1);
   if(!window.OX||!document.getElementById("pg-account")||!document.getElementById("out"))return;
   clearInterval(t);
   const c=document.createElement("div");c.className="card";
-  c.innerHTML='<h2> Google AI Studio (Gemini) API key</h2><small class="wn">ထည့်ထားရင် ဘာသာပြန်ကို Gemini က အလိုအလျောက် လုပ်ပေးမယ်၊ Hook လည်း ရေးပေးမယ်</small><input id="gkey" type="password" placeholder="AQ... key" style="margin-top:6px"><button id="gsave">Save</button><div id="gmsg" style="margin-top:6px"></div>';
+  c.innerHTML='<h2>✨ Google AI Studio (Gemini) API key</h2><small class="wn">ထည့်ထားရင် ဘာသာပြန်ကို Gemini က အလိုအလျောက် လုပ်ပေးမယ်၊ Hook လည်း ရေးပေးမယ်</small><input id="gkey" type="password" placeholder="AQ... key" style="margin-top:6px"><button id="gsave">Save</button><div id="gmsg" style="margin-top:6px"></div>';
   const o=document.getElementById("out");o.parentNode.insertBefore(c,o);
   document.getElementById("gsave").onclick=async()=>{
     const k=document.getElementById("gkey").value.trim(),m=document.getElementById("gmsg");
     if(!k){m.className="er";m.textContent="Key ထည့်ပါ";return}
-    try{const r=await OX.post("/api/me/gem",{key:k});m.className=r.ok?"ok":"er";m.textContent=r.ok?" Save ပြီးပါပြီ":" မအောင်မြင်ပါ";if(r.ok){document.getElementById("gkey").value="";OX.refresh()}}
-    catch(e){m.className="er";m.textContent=" Network Error"}};
-  setInterval(()=>{const m=OX.me(),g=document.getElementById("gkey");if(m&&m.hasGem&&g&&!g.value)g.placeholder=" Save ထားပြီး (ပြောင်းချင်မှ ထည့်ပါ)"},2000);
+    try{const r=await OX.post("/api/me/gem",{key:k});m.className=r.ok?"ok":"er";m.textContent=r.ok?"✅ Save ပြီးပါပြီ":"❌ မအောင်မြင်ပါ";if(r.ok){document.getElementById("gkey").value="";OX.refresh()}}
+    catch(e){m.className="er";m.textContent="❌ Network Error"}};
+  setInterval(()=>{const m=OX.me(),g=document.getElementById("gkey");if(m&&m.hasGem&&g&&!g.value)g.placeholder="✅ Save ထားပြီး (ပြောင်းချင်မှ ထည့်ပါ)"},2000);
 },300)})();
 })();
